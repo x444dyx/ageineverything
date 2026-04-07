@@ -1,0 +1,1421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Age In Everything</title>
+<meta name="description" content="Discover your age in heartbeats, moons, breaths and more."/>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23000'/%3E%3Ctext x='16' y='22' font-size='16' text-anchor='middle'%3E✦%3C/text%3E%3C/svg%3E"/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Geist+Mono:wght@300;400;500&family=Geist:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+
+:root {
+  --black: #080808;
+  --black2: #0f0f0f;
+  --black3: #161616;
+  --black4: #1e1e1e;
+  --white: #f0ede8;
+  --white2: #a09a92;
+  --white3: #5a5550;
+  --gold: #c9a96e;
+  --gold2: #e8c98a;
+  --gold-dim: rgba(201,169,110,0.08);
+  --gold-border: rgba(201,169,110,0.18);
+  --border: rgba(255,255,255,0.06);
+  --border2: rgba(255,255,255,0.1);
+  --font-display: 'Cormorant Garamond', Georgia, serif;
+  --font-body: 'Geist', sans-serif;
+  --font-mono: 'Geist Mono', monospace;
+}
+
+html { scroll-behavior: smooth; height: 100%; }
+
+body {
+  background: var(--black);
+  color: var(--white);
+  font-family: var(--font-body);
+  min-height: 100vh;
+  overflow-x: hidden;
+  cursor: default;
+}
+
+/* ── canvas bg ── */
+#canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.4;
+}
+
+/* ── grain overlay ── */
+body::after {
+  content: '';
+  position: fixed;
+  inset: -50%;
+  width: 200%;
+  height: 200%;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 1;
+  animation: grain 8s steps(10) infinite;
+}
+
+@keyframes grain {
+  0%,100%{transform:translate(0,0)}
+  10%{transform:translate(-2%,-3%)}
+  20%{transform:translate(3%,2%)}
+  30%{transform:translate(-1%,4%)}
+  40%{transform:translate(4%,-1%)}
+  50%{transform:translate(-3%,3%)}
+  60%{transform:translate(2%,-4%)}
+  70%{transform:translate(-4%,1%)}
+  80%{transform:translate(1%,-2%)}
+  90%{transform:translate(-2%,4%)}
+}
+
+#app { position: relative; z-index: 2; }
+
+/* ── header ── */
+header {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 100;
+  padding: 1.5rem 2.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.wordmark {
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 400;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--white2);
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+.wordmark:hover { color: var(--white); }
+
+.wordmark span { color: var(--gold); }
+
+/* ── entry screen ── */
+#entry {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 6rem 2rem 4rem;
+  text-align: center;
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+
+#entry.out {
+  opacity: 0;
+  transform: translateY(-30px);
+  pointer-events: none;
+}
+
+.entry-eyebrow {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 2rem;
+  opacity: 0;
+  animation: riseIn 0.8s 0.1s ease forwards;
+}
+
+.entry-title {
+  font-family: var(--font-display);
+  font-size: clamp(3.5rem, 8vw, 7rem);
+  font-weight: 300;
+  line-height: 1.0;
+  color: var(--white);
+  letter-spacing: -0.02em;
+  margin-bottom: 1.5rem;
+  opacity: 0;
+  animation: riseIn 0.9s 0.2s ease forwards;
+}
+
+.entry-title em {
+  font-style: italic;
+  color: var(--gold);
+}
+
+.entry-sub {
+  font-size: 15px;
+  color: var(--white2);
+  font-weight: 300;
+  letter-spacing: 0.02em;
+  margin-bottom: 4rem;
+  max-width: 380px;
+  line-height: 1.7;
+  opacity: 0;
+  animation: riseIn 0.9s 0.35s ease forwards;
+}
+
+/* ── date input ── */
+.input-wrap {
+  position: relative;
+  opacity: 0;
+  animation: riseIn 0.9s 0.5s ease forwards;
+}
+
+.date-input {
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--border2);
+  color: var(--white);
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 5vw, 3.5rem);
+  font-weight: 300;
+  letter-spacing: 0.05em;
+  text-align: center;
+  padding: 0.5rem 1rem 1rem;
+  outline: none;
+  width: 320px;
+  cursor: pointer;
+  transition: border-color 0.3s ease;
+  -webkit-appearance: none;
+  appearance: none;
+  color-scheme: dark;
+}
+
+.date-input::-webkit-calendar-picker-indicator {
+  display: none;
+}
+
+.date-input:focus { border-color: var(--gold); }
+
+.date-hint {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--white3);
+  margin-top: 1rem;
+  text-align: center;
+  transition: opacity 0.3s;
+}
+
+.btn-reveal {
+  display: block;
+  margin: 2.5rem auto 0;
+  background: transparent;
+  border: 1px solid var(--gold-border);
+  border-radius: 100px;
+  color: var(--gold);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  padding: 14px 40px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  backdrop-filter: blur(8px);
+  background: var(--gold-dim);
+}
+
+.btn-reveal:hover {
+  background: rgba(201,169,110,0.15);
+  border-color: rgba(201,169,110,0.4);
+  color: var(--gold2);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 32px rgba(201,169,110,0.1);
+}
+
+.btn-reveal:active { transform: translateY(0); }
+
+/* ── results screen ── */
+#results {
+  display: none;
+  padding: 7rem 2rem 8rem;
+  max-width: 1000px;
+  margin: 0 auto;
+}
+
+#results.visible { display: block; }
+
+/* ── back button ── */
+.btn-back {
+  background: transparent;
+  border: none;
+  color: var(--white3);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0;
+  margin-bottom: 4rem;
+  transition: color 0.2s;
+}
+
+.btn-back:hover { color: var(--white2); }
+.btn-back svg { width: 14px; height: 14px; }
+
+/* ── profile strip ── */
+.profile-strip {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 2rem;
+  margin-bottom: 5rem;
+  padding-bottom: 3rem;
+  border-bottom: 1px solid var(--border);
+  flex-wrap: wrap;
+}
+
+.profile-left {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.profile-age {
+  font-family: var(--font-display);
+  font-size: clamp(5rem, 12vw, 10rem);
+  font-weight: 300;
+  line-height: 1;
+  color: var(--white);
+  letter-spacing: -0.04em;
+  margin-bottom: 0.75rem;
+  display: block;
+}
+
+.profile-age-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--white3);
+}
+
+.profile-right {
+  text-align: right;
+}
+
+.profile-date {
+  font-family: var(--font-display);
+  font-size: clamp(1.2rem, 3vw, 1.8rem);
+  font-weight: 300;
+  font-style: italic;
+  color: var(--gold);
+  margin-bottom: 0.4rem;
+}
+
+.profile-weekday {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--white3);
+  margin-bottom: 1.5rem;
+}
+
+.profile-next {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--white2);
+  letter-spacing: 0.05em;
+}
+
+.profile-next span {
+  color: var(--gold);
+  font-weight: 500;
+}
+
+/* ── live ticker ── */
+.live-ticker {
+  background: var(--black2);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 2rem 2.5rem;
+  margin-bottom: 3rem;
+  position: relative;
+  overflow: hidden;
+}
+
+.live-ticker::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 0%, rgba(201,169,110,0.04) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.live-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.live-dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--gold);
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0%,100%{opacity:1;transform:scale(1);}
+  50%{opacity:0.4;transform:scale(0.8);}
+}
+
+.ticker-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem 1.25rem;
+}
+
+.ticker-item {
+  min-width: 0;
+  overflow: hidden;
+}
+
+.ticker-num {
+  font-family: var(--font-display);
+  font-size: clamp(1.6rem, 2.8vw, 2.6rem);
+  font-weight: 300;
+  color: var(--white);
+  line-height: 1;
+  letter-spacing: -0.02em;
+  margin-bottom: 3px;
+  font-variant-numeric: tabular-nums;
+  transition: color 0.15s;
+  white-space: nowrap;
+}
+
+.ticker-num.tick { color: var(--gold2); }
+
+.ticker-full {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--white3);
+  letter-spacing: 0.04em;
+  margin-bottom: 5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: color 0.15s;
+}
+
+.ticker-full.tick { color: var(--gold); }
+
+.ticker-unit {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--white3);
+}
+
+/* ── stat cards grid ── */
+.cards-section-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--white3);
+  margin-bottom: 1.25rem;
+}
+
+.cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 10px;
+  margin-bottom: 3rem;
+}
+
+.stat-card {
+  background: var(--black2);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 1.25rem 1.5rem;
+  transition: border-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
+  opacity: 0;
+  transform: translateY(16px);
+  animation: cardIn 0.5s ease forwards;
+}
+
+.stat-card:hover {
+  border-color: var(--border2);
+  transform: translateY(-3px);
+  box-shadow: 0 12px 40px rgba(0,0,0,0.4);
+}
+
+.stat-icon {
+  font-size: 18px;
+  margin-bottom: 0.75rem;
+  display: block;
+}
+
+.stat-num {
+  font-family: var(--font-display);
+  font-size: clamp(1.4rem, 3vw, 2rem);
+  font-weight: 300;
+  color: var(--white);
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  margin-bottom: 4px;
+}
+
+.stat-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--white3);
+}
+
+/* ── feature panels ── */
+.panels-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 3rem;
+}
+
+.panel {
+  background: var(--black2);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 2rem;
+  opacity: 0;
+  transform: translateY(16px);
+  animation: cardIn 0.5s ease forwards;
+  transition: border-color 0.25s;
+}
+
+.panel:hover { border-color: var(--border2); }
+
+.panel.full { grid-column: 1 / -1; }
+
+.panel-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 1.25rem;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.panel-label-icon { font-size: 14px; }
+
+/* horoscope */
+.horoscope-sign {
+  font-family: var(--font-display);
+  font-size: 3rem;
+  font-weight: 300;
+  color: var(--white);
+  margin-bottom: 0.25rem;
+  line-height: 1;
+}
+
+.horoscope-glyph {
+  font-size: 2.5rem;
+  margin-bottom: 0.5rem;
+  display: block;
+}
+
+.horoscope-dates {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--white3);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-bottom: 1rem;
+}
+
+.horoscope-trait {
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  font-weight: 300;
+  font-style: italic;
+  color: var(--white2);
+  line-height: 1.6;
+}
+
+/* birthstone */
+.stone-display {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+.stone-gem {
+  font-size: 3.5rem;
+  flex-shrink: 0;
+}
+
+.stone-name {
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-weight: 300;
+  color: var(--white);
+  margin-bottom: 4px;
+}
+
+.stone-meaning {
+  font-family: var(--font-body);
+  font-size: 13px;
+  color: var(--white2);
+  font-weight: 300;
+  line-height: 1.6;
+}
+
+/* season / day stats */
+.season-val {
+  font-family: var(--font-display);
+  font-size: 2.2rem;
+  font-weight: 300;
+  color: var(--white);
+  margin-bottom: 4px;
+}
+
+.season-sub {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--white2);
+  letter-spacing: 0.05em;
+}
+
+/* famous people */
+.famous-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.famous-person {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.famous-person:last-child { border-bottom: none; }
+
+.famous-avatar {
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  background: var(--black3);
+  border: 1px solid var(--border2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  flex-shrink: 0;
+}
+
+.famous-name {
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--white);
+  margin-bottom: 2px;
+}
+
+.famous-desc {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--white3);
+  letter-spacing: 0.05em;
+}
+
+/* fun facts */
+.facts-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.fact-item {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  font-size: 14px;
+  color: var(--white2);
+  font-weight: 300;
+  line-height: 1.6;
+}
+
+.fact-bullet {
+  color: var(--gold);
+  flex-shrink: 0;
+  margin-top: 2px;
+  font-size: 10px;
+}
+
+/* chinese zodiac */
+.zodiac-animal {
+  font-size: 4rem;
+  margin-bottom: 0.5rem;
+  display: block;
+}
+
+.zodiac-name {
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-weight: 300;
+  color: var(--white);
+  margin-bottom: 4px;
+}
+
+.zodiac-trait {
+  font-family: var(--font-body);
+  font-size: 13px;
+  color: var(--white2);
+  font-weight: 300;
+  line-height: 1.6;
+}
+
+/* share bar */
+.share-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 2rem 0 1rem;
+  flex-wrap: wrap;
+}
+
+.btn-share {
+  background: transparent;
+  border: 1px solid var(--border2);
+  border-radius: 100px;
+  color: var(--white2);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  padding: 12px 28px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: all 0.25s ease;
+}
+
+.btn-share:hover {
+  border-color: var(--gold-border);
+  color: var(--gold);
+  background: var(--gold-dim);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+}
+
+.btn-share.primary {
+  border-color: var(--gold-border);
+  color: var(--gold);
+  background: var(--gold-dim);
+}
+
+.btn-share.primary:hover {
+  background: rgba(201,169,110,0.14);
+}
+
+.btn-share.copied {
+  border-color: rgba(74,222,128,0.3);
+  color: #4ade80;
+  background: rgba(74,222,128,0.06);
+}
+
+/* ── animations ── */
+@keyframes riseIn {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes cardIn {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ── responsive ── */
+@media (max-width: 640px) {
+  header { padding: 1.25rem 1.5rem; }
+  #results { padding: 5rem 1.25rem 6rem; }
+  .panels-grid { grid-template-columns: 1fr; }
+  .profile-strip { flex-direction: column; text-align: left; }
+  .profile-right { text-align: left; }
+  .stone-display { flex-direction: column; gap: 0.75rem; }
+  .ticker-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .share-bar { flex-direction: column; align-items: stretch; }
+  .btn-share { justify-content: center; }
+}
+</style>
+</head>
+<body>
+
+<canvas id="canvas"></canvas>
+
+<div id="app">
+  <header>
+    <a href="/" class="wordmark">Age <span>✦</span> In Everything</a>
+  </header>
+
+  <!-- ── Entry ── -->
+  <section id="entry">
+    <div class="entry-eyebrow">Your life, quantified</div>
+    <h1 class="entry-title">How old are<br/><em>you, really?</em></h1>
+    <p class="entry-sub">Enter your birthday and discover your existence in heartbeats, moons, breaths — and everything in between.</p>
+
+    <div class="input-wrap">
+      <input
+        type="date"
+        class="date-input"
+        id="dateInput"
+        max=""
+        placeholder="DD / MM / YYYY"
+      />
+      <div class="date-hint">Your date of birth</div>
+      <button class="btn-reveal" id="revealBtn" onclick="reveal()">Reveal My Universe</button>
+    </div>
+  </section>
+
+  <!-- ── Results ── -->
+  <section id="results">
+    <button class="btn-back" onclick="goBack()">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+        <path d="M10 12L6 8l4-4"/>
+      </svg>
+      New date
+    </button>
+
+    <!-- Profile Strip -->
+    <div class="profile-strip">
+      <div class="profile-left">
+        <div class="profile-age" id="profileAge">0</div>
+        <div class="profile-age-label">Years on Earth</div>
+      </div>
+      <div class="profile-right">
+        <div class="profile-date" id="profileDate">—</div>
+        <div class="profile-weekday" id="profileWeekday">—</div>
+        <div class="profile-next" id="profileNext">—</div>
+      </div>
+    </div>
+
+    <!-- Live Ticker -->
+    <div class="live-ticker" style="margin-bottom:3rem;">
+      <div class="live-label">
+        <div class="live-dot"></div>
+        Live · updating every second
+      </div>
+      <div class="ticker-grid">
+        <div class="ticker-item">
+          <div class="ticker-num" id="tSeconds">0</div>
+          <div class="ticker-full" id="tSecondsFull"></div>
+          <div class="ticker-unit">Seconds</div>
+        </div>
+        <div class="ticker-item">
+          <div class="ticker-num" id="tMinutes">0</div>
+          <div class="ticker-full" id="tMinutesFull"></div>
+          <div class="ticker-unit">Minutes</div>
+        </div>
+        <div class="ticker-item">
+          <div class="ticker-num" id="tHeartbeats">0</div>
+          <div class="ticker-full" id="tHeartbeatsFull"></div>
+          <div class="ticker-unit">Heartbeats</div>
+        </div>
+        <div class="ticker-item">
+          <div class="ticker-num" id="tBreaths">0</div>
+          <div class="ticker-full" id="tBreathsFull"></div>
+          <div class="ticker-unit">Breaths</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stat Cards -->
+    <div class="cards-section-label">Your existence, measured</div>
+    <div class="cards-grid" id="cardsGrid"></div>
+
+    <!-- Panels Row 1 -->
+    <div class="panels-grid" id="panelsRow1"></div>
+
+    <!-- Panels Row 2 -->
+    <div class="panels-grid" id="panelsRow2"></div>
+
+    <!-- Facts Panel -->
+    <div id="factsPanel"></div>
+
+    <!-- Share Bar -->
+    <div class="share-bar">
+      <button class="btn-share primary" id="btnCopyLink" onclick="copyLink()">
+        <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M10 2h4v4M14 2l-6 6M6 4H3a1 1 0 00-1 1v8a1 1 0 001 1h8a1 1 0 001-1v-3"/>
+        </svg>
+        Copy shareable link
+      </button>
+      <button class="btn-share" onclick="shareNative()">
+        <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+          <circle cx="13" cy="3" r="2"/><circle cx="3" cy="8" r="2"/><circle cx="13" cy="13" r="2"/>
+          <path d="M5 7l6-3M5 9l6 3"/>
+        </svg>
+        Share
+      </button>
+      <button class="btn-share" onclick="downloadCard()">
+        <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M8 2v8m-4-4 4 4 4-4"/><path d="M2 13h12"/>
+        </svg>
+        Download card
+      </button>
+    </div>
+  </section>
+</div>
+
+<script>
+// ── Canvas starfield ──
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+let stars = [];
+
+function initCanvas() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  stars = Array.from({ length: 120 }, () => ({
+    x: Math.random() * canvas.width,
+    y: Math.random() * canvas.height,
+    r: Math.random() * 0.8 + 0.2,
+    a: Math.random(),
+    speed: Math.random() * 0.003 + 0.001,
+    phase: Math.random() * Math.PI * 2
+  }));
+}
+
+function drawCanvas(t) {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  stars.forEach(s => {
+    s.a = 0.2 + 0.5 * Math.abs(Math.sin(t * s.speed + s.phase));
+    ctx.beginPath();
+    ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(201,169,110,${s.a})`;
+    ctx.fill();
+  });
+  requestAnimationFrame(drawCanvas);
+}
+
+initCanvas();
+window.addEventListener('resize', initCanvas);
+requestAnimationFrame(drawCanvas);
+
+// ── Data ──
+const ZODIAC = [
+  { sign:'Capricorn', glyph:'♑', dates:'Dec 22 – Jan 19', traits:'Disciplined, patient, and quietly ambitious. You build empires slowly.' },
+  { sign:'Aquarius',  glyph:'♒', dates:'Jan 20 – Feb 18', traits:'Original, visionary, and beautifully strange. You see futures others miss.' },
+  { sign:'Pisces',    glyph:'♓', dates:'Feb 19 – Mar 20', traits:'Dreamy, empathic, and deeply intuitive. You feel everything.' },
+  { sign:'Aries',     glyph:'♈', dates:'Mar 21 – Apr 19', traits:'Bold, passionate, and fearlessly direct. You charge where others hesitate.' },
+  { sign:'Taurus',    glyph:'♉', dates:'Apr 20 – May 20', traits:'Sensual, reliable, and stubbornly devoted. You know what matters.' },
+  { sign:'Gemini',    glyph:'♊', dates:'May 21 – Jun 20', traits:'Quick, curious, and brilliantly dual. You contain multitudes.' },
+  { sign:'Cancer',    glyph:'♋', dates:'Jun 21 – Jul 22', traits:'Tender, fierce, and deeply loyal. You protect what you love.' },
+  { sign:'Leo',       glyph:'♌', dates:'Jul 23 – Aug 22', traits:'Radiant, generous, and magnetically alive. You were born to shine.' },
+  { sign:'Virgo',     glyph:'♍', dates:'Aug 23 – Sep 22', traits:'Precise, thoughtful, and quietly brilliant. You see the detail in everything.' },
+  { sign:'Libra',     glyph:'♎', dates:'Sep 23 – Oct 22', traits:'Elegant, fair, and endlessly charming. You make the world more beautiful.' },
+  { sign:'Scorpio',   glyph:'♏', dates:'Oct 23 – Nov 21', traits:'Intense, perceptive, and magnetically deep. Nothing escapes you.' },
+  { sign:'Sagittarius',glyph:'♐',dates:'Nov 22 – Dec 21', traits:'Free, philosophical, and gloriously optimistic. You are the horizon.' },
+];
+
+const STONES = [
+  { month:1,  name:'Garnet',     gem:'🔴', meaning:'Strength, protection, and eternal friendship.' },
+  { month:2,  name:'Amethyst',   gem:'💜', meaning:'Wisdom, clarity, and inner peace.' },
+  { month:3,  name:'Aquamarine', gem:'💠', meaning:'Courage, health, and the spirit of the sea.' },
+  { month:4,  name:'Diamond',    gem:'💎', meaning:'Invincibility, clarity, and eternal love.' },
+  { month:5,  name:'Emerald',    gem:'💚', meaning:'Rebirth, love, and fertility.' },
+  { month:6,  name:'Pearl',      gem:'🤍', meaning:'Purity, wisdom, and hidden truth.' },
+  { month:7,  name:'Ruby',       gem:'❤️', meaning:'Passion, protection, and prosperity.' },
+  { month:8,  name:'Peridot',    gem:'🟢', meaning:'Strength, healing, and new beginnings.' },
+  { month:9,  name:'Sapphire',   gem:'🔷', meaning:'Loyalty, nobility, and divine truth.' },
+  { month:10, name:'Opal',       gem:'🌈', meaning:'Creativity, inspiration, and magic.' },
+  { month:11, name:'Topaz',      gem:'🟡', meaning:'Strength, intelligence, and good fortune.' },
+  { month:12, name:'Turquoise',  gem:'🩵', meaning:'Success, ambition, and luck.' },
+];
+
+const CHINESE_ZODIAC = [
+  { year:0, animal:'Monkey',  emoji:'🐒', trait:'Witty, intelligent, and mischievously clever.' },
+  { year:1, animal:'Rooster', emoji:'🐓', trait:'Observant, hardworking, and courageous.' },
+  { year:2, animal:'Dog',     emoji:'🐕', trait:'Loyal, honest, and genuinely kind.' },
+  { year:3, animal:'Pig',     emoji:'🐷', trait:'Compassionate, generous, and diligent.' },
+  { year:4, animal:'Rat',     emoji:'🐀', trait:'Quick-witted, resourceful, and adaptable.' },
+  { year:5, animal:'Ox',      emoji:'🐂', trait:'Dependable, strong, and determined.' },
+  { year:6, animal:'Tiger',   emoji:'🐅', trait:'Brave, confident, and unpredictable.' },
+  { year:7, animal:'Rabbit',  emoji:'🐇', trait:'Gentle, elegant, and quietly tenacious.' },
+  { year:8, animal:'Dragon',  emoji:'🐉', trait:'Charismatic, energetic, and visionary.' },
+  { year:9, animal:'Snake',   emoji:'🐍', trait:'Wise, intuitive, and intensely perceptive.' },
+  { year:10,animal:'Horse',   emoji:'🐴', trait:'Energetic, independent, and free-spirited.' },
+  { year:11,animal:'Goat',    emoji:'🐐', trait:'Creative, empathetic, and tenderly artistic.' },
+];
+
+const SEASONS = {
+  N: [
+    { months:[12,1,2],  name:'Winter', emoji:'❄️', note:'Born in the quiet cold.' },
+    { months:[3,4,5],   name:'Spring', emoji:'🌸', note:'Born as the world awoke.' },
+    { months:[6,7,8],   name:'Summer', emoji:'☀️', note:'Born in golden warmth.' },
+    { months:[9,10,11], name:'Autumn', emoji:'🍂', note:'Born as leaves turned gold.' },
+  ]
+};
+
+// Famous people by month/day
+const FAMOUS = {
+  '1-1':  [{ name:'Verne Troyer', desc:'Actor', e:'🎬' }, { name:'Frank Langella', desc:'Actor', e:'🎭' }],
+  '1-15': [{ name:'Martin Luther King Jr.', desc:'Civil rights leader', e:'✊' }, { name:'Dove Cameron', desc:'Singer & actress', e:'🎵' }],
+  '4-18': [{ name:'Melissa Joan Hart', desc:'Actress', e:'🎬' }, { name:'Conan O\'Brien', desc:'Comedian & host', e:'😂' }],
+  '12-18':[{ name:'Brad Pitt', desc:'Actor', e:'🎬' }, { name:'Steven Spielberg', desc:'Director', e:'🎥' }],
+};
+
+// Generic famous by month
+const FAMOUS_MONTH = {
+  1:  [{ name:'David Bowie', desc:'Musician (Jan 8)', e:'🎸' }, { name:'Martin Luther King Jr.', desc:'Leader (Jan 15)', e:'✊' }, { name:'Dolly Parton', desc:'Singer (Jan 19)', e:'🎵' }],
+  2:  [{ name:'Bob Marley', desc:'Musician (Feb 6)', e:'🎵' }, { name:'Michael Jordan', desc:'Basketball legend (Feb 17)', e:'🏀' }, { name:'Rihanna', desc:'Singer (Feb 20)', e:'🎤' }],
+  3:  [{ name:'Albert Einstein', desc:'Physicist (Mar 14)', e:'🔬' }, { name:'Lady Gaga', desc:'Singer (Mar 28)', e:'🎤' }, { name:'Mariah Carey', desc:'Singer (Mar 27)', e:'🎵' }],
+  4:  [{ name:'Leonardo da Vinci', desc:'Artist & inventor (Apr 15)', e:'🎨' }, { name:'William Shakespeare', desc:'Playwright (Apr 23)', e:'📜' }, { name:'Queen Elizabeth II', desc:'Monarch (Apr 21)', e:'👑' }],
+  5:  [{ name:'Adele', desc:'Singer (May 5)', e:'🎤' }, { name:'Cate Blanchett', desc:'Actress (May 14)', e:'🎬' }, { name:'Bob Dylan', desc:'Musician (May 24)', e:'🎸' }],
+  6:  [{ name:'Angelina Jolie', desc:'Actress (Jun 4)', e:'🎬' }, { name:'Paul McCartney', desc:'Musician (Jun 18)', e:'🎵' }, { name:'Lionel Messi', desc:'Footballer (Jun 24)', e:'⚽' }],
+  7:  [{ name:'Princess Diana', desc:'Princess of Wales (Jul 1)', e:'👑' }, { name:'Nikola Tesla', desc:'Inventor (Jul 10)', e:'⚡' }, { name:'Ernest Hemingway', desc:'Author (Jul 21)', e:'📚' }],
+  8:  [{ name:'Barack Obama', desc:'44th US President (Aug 4)', e:'🇺🇸' }, { name:'Whitney Houston', desc:'Singer (Aug 9)', e:'🎤' }, { name:'Madonna', desc:'Singer (Aug 16)', e:'🎵' }],
+  9:  [{ name:'Beyoncé', desc:'Singer (Sep 4)', e:'🎤' }, { name:'Freddie Mercury', desc:'Musician (Sep 5)', e:'🎸' }, { name:'Michael Jackson', desc:'King of Pop (Aug 29)', e:'🎵' }],
+  10: [{ name:'Kim Kardashian', desc:'Media personality (Oct 21)', e:'⭐' }, { name:'Pablo Picasso', desc:'Artist (Oct 25)', e:'🎨' }, { name:'Bill Gates', desc:'Philanthropist (Oct 28)', e:'💻' }],
+  11: [{ name:'Marie Curie', desc:'Scientist (Nov 7)', e:'🔬' }, { name:'Leonardo DiCaprio', desc:'Actor (Nov 11)', e:'🎬' }, { name:'Scarlett Johansson', desc:'Actress (Nov 22)', e:'🎭' }],
+  12: [{ name:'Jay-Z', desc:'Rapper (Dec 4)', e:'🎤' }, { name:'Billie Eilish', desc:'Singer (Dec 18)', e:'🎵' }, { name:'Isaac Newton', desc:'Scientist (Dec 25)', e:'🍎' }],
+};
+
+const WEEKDAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const MONTHS_LONG = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+
+// ── State ──
+let birthday = null;
+let tickerInterval = null;
+
+// ── URL param init ──
+function init() {
+  const today = new Date().toISOString().split('T')[0];
+  document.getElementById('dateInput').max = today;
+  const params = new URLSearchParams(window.location.search);
+  const d = params.get('dob');
+  if (d && /^\d{4}-\d{2}-\d{2}$/.test(d)) {
+    document.getElementById('dateInput').value = d;
+    reveal(true);
+  }
+}
+
+// ── Reveal ──
+function reveal(instant = false) {
+  const val = document.getElementById('dateInput').value;
+  if (!val) {
+    document.getElementById('dateInput').focus();
+    return;
+  }
+  const [y, m, d] = val.split('-').map(Number);
+  birthday = new Date(y, m - 1, d);
+  if (isNaN(birthday)) return;
+  if (birthday > new Date()) return;
+
+  // Animate out entry
+  const entry = document.getElementById('entry');
+  entry.classList.add('out');
+
+  setTimeout(() => {
+    entry.style.display = 'none';
+    buildResults(birthday, m, d, y);
+    const results = document.getElementById('results');
+    results.classList.add('visible');
+    startTicker();
+    // Update URL for sharing
+    const url = new URL(window.location);
+    url.searchParams.set('dob', val);
+    try { window.history.replaceState({}, '', url); } catch(e) {}
+  }, instant ? 0 : 550);
+}
+
+function goBack() {
+  if (tickerInterval) clearInterval(tickerInterval);
+  const results = document.getElementById('results');
+  results.classList.remove('visible');
+  setTimeout(() => {
+    results.style.display = '';
+    const entry = document.getElementById('entry');
+    entry.style.display = '';
+    document.getElementById('dateInput').value = '';
+    birthday = null;
+    requestAnimationFrame(() => entry.classList.remove('out'));
+    const url = new URL(window.location);
+    url.searchParams.delete('dob');
+    try { window.history.replaceState({}, '', url); } catch(e) {}
+  }, 100);
+}
+
+// ── Calculate everything ──
+function getAge(dob, now) {
+  let y = now.getFullYear() - dob.getFullYear();
+  let m = now.getMonth() - dob.getMonth();
+  let d = now.getDate() - dob.getDate();
+  if (d < 0) m--;
+  if (m < 0) { y--; m += 12; }
+  return { years: y, months: m < 0 ? m + 12 : m };
+}
+
+function getZodiac(month, day) {
+  const dates = [
+    [1,20],[2,19],[3,21],[4,20],[5,21],[6,21],
+    [7,23],[8,23],[9,23],[10,23],[11,22],[12,22]
+  ];
+  for (let i = 0; i < 12; i++) {
+    const [zm, zd] = dates[i];
+    if ((month === zm && day >= zd) || (month === (zm % 12) + 1 && day < dates[(i + 1) % 12][1])) {
+      return ZODIAC[i];
+    }
+  }
+  if (month === 12 && day >= 22) return ZODIAC[0]; // Capricorn
+  return ZODIAC[0];
+}
+
+function getZodiacCorrect(month, day) {
+  if ((month === 12 && day >= 22) || (month === 1 && day <= 19)) return ZODIAC[0];
+  if ((month === 1 && day >= 20) || (month === 2 && day <= 18)) return ZODIAC[1];
+  if ((month === 2 && day >= 19) || (month === 3 && day <= 20)) return ZODIAC[2];
+  if ((month === 3 && day >= 21) || (month === 4 && day <= 19)) return ZODIAC[3];
+  if ((month === 4 && day >= 20) || (month === 5 && day <= 20)) return ZODIAC[4];
+  if ((month === 5 && day >= 21) || (month === 6 && day <= 20)) return ZODIAC[5];
+  if ((month === 6 && day >= 21) || (month === 7 && day <= 22)) return ZODIAC[6];
+  if ((month === 7 && day >= 23) || (month === 8 && day <= 22)) return ZODIAC[7];
+  if ((month === 8 && day >= 23) || (month === 9 && day <= 22)) return ZODIAC[8];
+  if ((month === 9 && day >= 23) || (month === 10 && day <= 22)) return ZODIAC[9];
+  if ((month === 10 && day >= 23) || (month === 11 && day <= 21)) return ZODIAC[10];
+  if ((month === 11 && day >= 22) || (month === 12 && day <= 21)) return ZODIAC[11];
+  return ZODIAC[0];
+}
+
+function fmt(n) {
+  if (n >= 1e12) return (n / 1e12).toFixed(2) + ' trillion';
+  if (n >= 1e9)  return (n / 1e9).toFixed(2) + ' billion';
+  if (n >= 1e6)  return (n / 1e6).toFixed(2) + ' million';
+  return Math.floor(n).toLocaleString();
+}
+
+function ordinal(n) {
+  const s = ['th','st','nd','rd'];
+  const v = n % 100;
+  return n + (s[(v-20)%10] || s[v] || s[0]);
+}
+
+function getSeason(month) {
+  if ([12,1,2].includes(month)) return SEASONS.N[0];
+  if ([3,4,5].includes(month))  return SEASONS.N[1];
+  if ([6,7,8].includes(month))  return SEASONS.N[2];
+  return SEASONS.N[3];
+}
+
+function nextBirthday(dob) {
+  const now = new Date();
+  let next = new Date(now.getFullYear(), dob.getMonth(), dob.getDate());
+  if (next <= now) next.setFullYear(next.getFullYear() + 1);
+  const diff = next - now;
+  const days = Math.ceil(diff / 86400000);
+  if (days === 0) return '🎂 Today is your birthday!';
+  if (days === 1) return 'Birthday <span>tomorrow!</span>';
+  if (days <= 7)  return 'Birthday in <span>' + days + ' days</span>';
+  const weeks = Math.floor(days / 7);
+  if (weeks < 8)  return 'Birthday in <span>' + weeks + ' week' + (weeks>1?'s':'') + '</span>';
+  const months = Math.round(days / 30.44);
+  return 'Birthday in <span>' + months + ' month' + (months>1?'s':'') + '</span>';
+}
+
+// ── Build results ──
+function buildResults(dob, month, day, year) {
+  const now = new Date();
+  const ageObj = getAge(dob, now);
+  const msAlive = now - dob;
+  const secondsAlive = msAlive / 1000;
+  const daysAlive = msAlive / 86400000;
+
+  // Profile strip
+  document.getElementById('profileAge').textContent = ageObj.years;
+  const dobWeekday = WEEKDAYS[dob.getDay()];
+  document.getElementById('profileDate').textContent =
+    MONTHS_LONG[month - 1] + ' ' + day + ', ' + year;
+  document.getElementById('profileWeekday').textContent =
+    'Born on a ' + dobWeekday;
+  document.getElementById('profileNext').innerHTML = nextBirthday(dob);
+
+  // Stat cards
+  const cards = [
+    { icon:'📅', num: fmt(daysAlive),           label:'Days alive' },
+    { icon:'⏰', num: fmt(daysAlive * 24),       label:'Hours lived' },
+    { icon:'🌙', num: fmt(daysAlive / 29.53),    label:'Full moons witnessed' },
+    { icon:'❤️', num: fmt(secondsAlive * 1.1667),label:'Heartbeats' },
+    { icon:'🫁', num: fmt(secondsAlive * 0.267), label:'Breaths taken' },
+    { icon:'💤', num: fmt(daysAlive / 3),        label:'Days spent sleeping' },
+    { icon:'🍽️', num: fmt(ageObj.years * 1095),  label:'Meals eaten (est.)' },
+    { icon:'🌍', num: fmt(daysAlive * 2.57),     label:'Earth rotations' },
+    { icon:'☀️', num: fmt(ageObj.years),         label:'Trips around the sun' },
+    { icon:'🦠', num: fmt(daysAlive * 300e9),    label:'New blood cells made' },
+    { icon:'👣', num: fmt(daysAlive * 8000),     label:'Steps taken (est.)' },
+    { icon:'🧬', num: fmt(ageObj.years * 2e15),  label:'DNA replications' },
+  ];
+
+  const grid = document.getElementById('cardsGrid');
+  grid.innerHTML = '';
+  cards.forEach((c, i) => {
+    const el = document.createElement('div');
+    el.className = 'stat-card';
+    el.style.animationDelay = (i * 40) + 'ms';
+    el.innerHTML = `<span class="stat-icon">${c.icon}</span><div class="stat-num">${c.num}</div><div class="stat-label">${c.label}</div>`;
+    grid.appendChild(el);
+  });
+
+  // Panels row 1: Horoscope + Birthstone
+  const zodiac = getZodiacCorrect(month, day);
+  const stone = STONES.find(s => s.month === month);
+  const r1 = document.getElementById('panelsRow1');
+  r1.innerHTML = `
+    <div class="panel" style="animation-delay:100ms">
+      <div class="panel-label"><span class="panel-label-icon">✦</span> Western Zodiac</div>
+      <span class="horoscope-glyph">${zodiac.glyph}</span>
+      <div class="horoscope-sign">${zodiac.sign}</div>
+      <div class="horoscope-dates">${zodiac.dates}</div>
+      <div class="horoscope-trait">${zodiac.traits}</div>
+    </div>
+    <div class="panel" style="animation-delay:160ms">
+      <div class="panel-label"><span class="panel-label-icon">💎</span> Birthstone</div>
+      <div class="stone-display">
+        <div class="stone-gem">${stone.gem}</div>
+        <div>
+          <div class="stone-name">${stone.name}</div>
+          <div class="stone-meaning">${stone.meaning}</div>
+        </div>
+      </div>
+    </div>
+  `;
+
+  // Panels row 2: Chinese Zodiac + Season
+  const chineseIdx = (year - 2016) % 12;
+  const cz = CHINESE_ZODIAC[((chineseIdx % 12) + 12) % 12];
+  const season = getSeason(month);
+  const r2 = document.getElementById('panelsRow2');
+  r2.innerHTML = `
+    <div class="panel" style="animation-delay:200ms">
+      <div class="panel-label"><span class="panel-label-icon">🏮</span> Chinese Zodiac</div>
+      <span class="zodiac-animal">${cz.emoji}</span>
+      <div class="zodiac-name">Year of the ${cz.animal}</div>
+      <div class="zodiac-trait">${cz.trait}</div>
+    </div>
+    <div class="panel" style="animation-delay:240ms">
+      <div class="panel-label"><span class="panel-label-icon">${season.emoji}</span> Birth Season</div>
+      <div class="season-val">${season.emoji} ${season.name}</div>
+      <div class="season-sub" style="margin-bottom:1.5rem">${season.note}</div>
+      <div class="panel-label" style="margin-top:1rem;margin-bottom:0.75rem"><span class="panel-label-icon">🔢</span> Born on day</div>
+      <div class="season-val">${ordinal(getDayOfYear(dob))} of the year</div>
+      <div class="season-sub">${365 - getDayOfYear(dob)} days until year's end</div>
+    </div>
+  `;
+
+  // Famous people panel
+  const famous = FAMOUS[month + '-' + day] || FAMOUS_MONTH[month] || [];
+  const r3 = document.getElementById('factsPanel');
+  r3.innerHTML = `
+    <div class="panels-grid" style="margin-bottom:3rem">
+      <div class="panel full" style="animation-delay:280ms">
+        <div class="panel-label"><span class="panel-label-icon">⭐</span> Famous ${MONTHS_LONG[month-1]} birthdays</div>
+        <div class="famous-list">
+          ${famous.slice(0,4).map(p => `
+            <div class="famous-person">
+              <div class="famous-avatar">${p.e}</div>
+              <div>
+                <div class="famous-name">${p.name}</div>
+                <div class="famous-desc">${p.desc}</div>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    </div>
+    <div class="panels-grid" style="margin-bottom:3rem">
+      <div class="panel full" style="animation-delay:320ms">
+        <div class="panel-label"><span class="panel-label-icon">✨</span> Fun facts about you</div>
+        <div class="facts-list">
+          ${buildFacts(dob, ageObj, daysAlive, secondsAlive, month, day, year, season, zodiac).map(f => `
+            <div class="fact-item">
+              <span class="fact-bullet">◆</span>
+              <span>${f}</span>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function getDayOfYear(date) {
+  const start = new Date(date.getFullYear(), 0, 0);
+  const diff = date - start;
+  return Math.floor(diff / 86400000);
+}
+
+function buildFacts(dob, ageObj, daysAlive, secondsAlive, month, day, year, season, zodiac) {
+  const facts = [];
+  facts.push(`You have been alive for approximately <strong style="color:var(--gold)">${fmt(daysAlive)}</strong> days — each one a chapter.`);
+  facts.push(`Your heart has beaten roughly <strong style="color:var(--gold)">${fmt(secondsAlive * 1.1667)}</strong> times since the moment you were born.`);
+  const lightSeconds = (new Date() - dob) / 1000 * 299792;
+  facts.push(`Light, travelling at 299,792 km/s, has covered about <strong style="color:var(--gold)">${fmt(lightSeconds)} km</strong> since your birth.`);
+  facts.push(`You've slept through roughly <strong style="color:var(--gold)">${ordinal(Math.round(ageObj.years * 365 / 3))}</strong> day equivalent of your life.`);
+  const leapYears = countLeapYears(dob.getFullYear(), new Date().getFullYear());
+  facts.push(`You've lived through <strong style="color:var(--gold)">${leapYears}</strong> leap year${leapYears !== 1 ? 's' : ''} — those rare extra days.`);
+  if (month === 2 && day === 29) facts.push(`🎂 You're a <strong style="color:var(--gold)">leapling</strong> — born on February 29th. You only get a true birthday every 4 years.`);
+  facts.push(`As a <strong style="color:var(--gold)">${zodiac.sign}</strong>, you share your sign with some of history's most extraordinary figures.`);
+  const milestoneDay = Math.round(daysAlive / 1000) * 1000;
+  const nextMilestone = Math.ceil(daysAlive / 1000) * 1000;
+  const daysToMilestone = nextMilestone - Math.floor(daysAlive);
+  facts.push(`Your <strong style="color:var(--gold)">${nextMilestone.toLocaleString()}th day</strong> alive is in approximately <strong style="color:var(--gold)">${daysToMilestone}</strong> days.`);
+  return facts;
+}
+
+function countLeapYears(start, end) {
+  let count = 0;
+  for (let y = start; y <= end; y++) {
+    if ((y % 4 === 0 && y % 100 !== 0) || y % 400 === 0) count++;
+  }
+  return count;
+}
+
+// ── Live ticker ──
+function startTicker() {
+  if (tickerInterval) clearInterval(tickerInterval);
+  updateTicker();
+  tickerInterval = setInterval(updateTicker, 1000);
+}
+
+function abbr(n) {
+  if (n >= 1e12) return (n / 1e12).toFixed(2) + 'T';
+  if (n >= 1e9)  return (n / 1e9).toFixed(2) + 'B';
+  if (n >= 1e6)  return (n / 1e6).toFixed(2) + 'M';
+  if (n >= 1e3)  return (n / 1e3).toFixed(1) + 'K';
+  return Math.floor(n).toLocaleString();
+}
+
+function updateTicker() {
+  if (!birthday) return;
+  const now = new Date();
+  const ms = now - birthday;
+  const secs = Math.floor(ms / 1000);
+  const mins = Math.floor(secs / 60);
+  const hearts = Math.floor(secs * 1.1667);
+  const breaths = Math.floor(secs * 0.267);
+
+  animTick('tSeconds',       abbr(secs));
+  animTick('tSecondsFull',   secs.toLocaleString(), true);
+  animTick('tMinutes',       abbr(mins));
+  animTick('tMinutesFull',   mins.toLocaleString(), true);
+  animTick('tHeartbeats',    abbr(hearts));
+  animTick('tHeartbeatsFull',hearts.toLocaleString(), true);
+  animTick('tBreaths',       abbr(breaths));
+  animTick('tBreathsFull',   breaths.toLocaleString(), true);
+}
+
+function animTick(id, val, isFull = false) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  if (el.textContent !== val) {
+    el.textContent = val;
+    el.classList.add('tick');
+    setTimeout(() => el.classList.remove('tick'), isFull ? 150 : 200);
+  }
+}
+
+// ── Share ──
+async function copyLink() {
+  const url = window.location.href;
+  try {
+    await navigator.clipboard.writeText(url);
+    const btn = document.getElementById('btnCopyLink');
+    const orig = btn.innerHTML;
+    btn.classList.add('copied');
+    btn.innerHTML = `<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 8l4 4 6-8"/></svg> Copied!`;
+    setTimeout(() => { btn.classList.remove('copied'); btn.innerHTML = orig; }, 2500);
+  } catch(e) {}
+}
+
+async function shareNative() {
+  const url = window.location.href;
+  if (navigator.share) {
+    try {
+      await navigator.share({
+        title: 'Age In Everything',
+        text: 'Discover your age in heartbeats, moons, breaths and more ✦',
+        url
+      });
+    } catch(e) {}
+  } else {
+    copyLink();
+  }
+}
+
+function downloadCard() {
+  if (!birthday) return;
+  const now = new Date();
+  const ms = now - birthday;
+  const days = Math.floor(ms / 86400000);
+  const secs = Math.floor(ms / 1000);
+  const ageObj = getAge(birthday, now);
+  const month = birthday.getMonth() + 1;
+  const day = birthday.getDate();
+  const year = birthday.getFullYear();
+  const zodiac = getZodiacCorrect(month, day);
+  const stone = STONES.find(s => s.month === month);
+
+  const text = [
+    '✦ AGE IN EVERYTHING',
+    '',
+    `Birthday: ${MONTHS_LONG[month-1]} ${day}, ${year}`,
+    `Age: ${ageObj.years} years`,
+    '',
+    `Days alive: ${days.toLocaleString()}`,
+    `Heartbeats: ${fmt(secs * 1.1667)}`,
+    `Breaths taken: ${fmt(secs * 0.267)}`,
+    `Full moons: ${fmt(days / 29.53)}`,
+    `Trips around the sun: ${ageObj.years}`,
+    '',
+    `Zodiac: ${zodiac.sign} ${zodiac.glyph}`,
+    `Birthstone: ${stone.name} ${stone.gem}`,
+    '',
+    'ageineverything.ayteelabs.com'
+  ].join('\n');
+
+  const blob = new Blob([text], { type: 'text/plain' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'my-age-in-everything.txt';
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+// ── Keyboard ──
+document.getElementById('dateInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') reveal();
+});
+
+init();
+</script>
+</body>
+</html>
